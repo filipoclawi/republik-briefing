@@ -17,15 +17,20 @@ EXPECTED_TITLES = {
     "2026-07-17": ["Klartext aus der Fussballkabine", "Chinas stille Revolution", "Mensch gegen Maschine", "Schaut auf die Haut!"],
 }
 EXPECTED_TITLES = json.loads((ROOT / 'tests/expected_titles.json').read_text())
-assert manifest["latest"] == "2026-10-30"
-assert manifest['editions'][0]['status'] == 'complete'
-assert manifest['editions'][0]['sourceCount'] == 6
-assert manifest['editions'][0]['asOf'].startswith('2026-10-30T')
+assert manifest["latest"] == "2026-11-13"
+assert manifest['editions'][0]['status'] == 'partial'
+assert manifest['editions'][0]['sourceCount'] == 1
+assert manifest['editions'][0]['asOf'].startswith('2026-11-08T')
+assert manifest['editions'][1]['end'] == '2026-11-06'
 assert manifest['editions'][1]['status'] == 'complete'
 assert manifest['editions'][1]['sourceCount'] == 6
+assert manifest['editions'][2]['end'] == '2026-10-30'
+assert manifest['editions'][2]['status'] == 'complete'
+assert manifest['editions'][2]['sourceCount'] == 6
+assert manifest['editions'][2]['asOf'].startswith('2026-10-30T')
 assert [e["end"] for e in manifest["editions"]] == list(EXPECTED_TITLES)
 assert all(e["count"] == len(EXPECTED_TITLES[e["end"]]) for e in manifest["editions"])
-assert sum(e["count"] for e in manifest["editions"]) == 93
+assert sum(e["count"] for e in manifest["editions"]) == 100
 
 paths = [("", manifest['latest'])] + [(e["href"], e["end"]) for e in manifest["editions"]]
 # Root and the latest archive intentionally render the same edition.
@@ -69,9 +74,17 @@ try:
                     assert display_host in text and (re.search(r"≈ \d+ Min\. Lesezeit", text) or "Lesezeit nicht angegeben" in text)
                 body = page.locator("body").inner_text()
                 if edition == '2026-10-30':
-                    assert 'Zwischenstand' not in body and 'Redaktionsschluss:' in body
+                    assert 'Zwischenstand' not in page.locator('.hero').inner_text() and 'Redaktionsschluss:' in body
                     assert '6 Newsletter vom 24. bis 30. Oktober' in body
-                if edition in ('2026-10-23', '2026-10-30'):
+                if edition == '2026-11-06':
+                    assert 'Zwischenstand' not in page.locator('.hero').inner_text()
+                    assert '6 Newsletter vom 31. Oktober bis 6. November' in body
+                    assert 'Abgeschlossene Samstag–Freitag-Ausgabe' in body
+                if edition == '2026-11-13':
+                    assert 'Zwischenstand' in page.locator('.hero').inner_text()
+                    assert '1 Newsletter seit dem 7. November' in body
+                    assert 'noch nicht abgeschlossen' in body
+                if edition in ('2026-10-23', '2026-10-30', '2026-11-06', '2026-11-13'):
                     assert page.locator('.source-note').count() == len(expected)
                     assert all('Auf Grundlage des Newsletters' in s for s in page.locator('.source-note').all_text_contents())
                     assert page.locator('.item-card[id^="beitrag-"]').count() == len(expected)
@@ -103,8 +116,10 @@ try:
                 page.wait_for_function("() => document.documentElement.dataset.ready === 'true'")
                 assert page.locator('h3').all_text_contents() == expected
                 if path == "" and width == 1440:
+                    page.evaluate('window.scrollTo(0, 0)')
                     page.screenshot(path=str(ROOT / "test-results-desktop.png"), full_page=True)
                 if path == "" and width == 390:
+                    page.evaluate('window.scrollTo(0, 0)')
                     page.screenshot(path=str(ROOT / "test-results-mobile.png"), full_page=True)
                 page.close()
         browser.close()
