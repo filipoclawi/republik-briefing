@@ -4,11 +4,11 @@
     {
       "start": "2026-11-07",
       "end": "2026-11-13",
-      "count": 1,
+      "count": 6,
       "href": "editions/2026-11-13/",
-      "status": "partial",
-      "sourceCount": 1,
-      "asOf": "2026-11-08T10:00:40.276016+01:00"
+      "status": "complete",
+      "sourceCount": 6,
+      "asOf": "2026-11-13T22:41:41.388586+01:00"
     },
     {
       "start": "2026-10-31",

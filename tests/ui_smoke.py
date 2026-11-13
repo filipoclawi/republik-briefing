@@ -18,9 +18,9 @@ EXPECTED_TITLES = {
 }
 EXPECTED_TITLES = json.loads((ROOT / 'tests/expected_titles.json').read_text())
 assert manifest["latest"] == "2026-11-13"
-assert manifest['editions'][0]['status'] == 'partial'
-assert manifest['editions'][0]['sourceCount'] == 1
-assert manifest['editions'][0]['asOf'].startswith('2026-11-08T')
+assert manifest['editions'][0]['status'] == 'complete'
+assert manifest['editions'][0]['sourceCount'] == 6
+assert manifest['editions'][0]['asOf'].startswith('2026-11-13T')
 assert manifest['editions'][1]['end'] == '2026-11-06'
 assert manifest['editions'][1]['status'] == 'complete'
 assert manifest['editions'][1]['sourceCount'] == 6
@@ -30,7 +30,7 @@ assert manifest['editions'][2]['sourceCount'] == 6
 assert manifest['editions'][2]['asOf'].startswith('2026-10-30T')
 assert [e["end"] for e in manifest["editions"]] == list(EXPECTED_TITLES)
 assert all(e["count"] == len(EXPECTED_TITLES[e["end"]]) for e in manifest["editions"])
-assert sum(e["count"] for e in manifest["editions"]) == 100
+assert sum(e["count"] for e in manifest["editions"]) == 105
 
 paths = [("", manifest['latest'])] + [(e["href"], e["end"]) for e in manifest["editions"]]
 # Root and the latest archive intentionally render the same edition.
@@ -53,7 +53,7 @@ try:
                 page = browser.new_page(viewport={"width": width, "height": height})
                 page.on("console", lambda msg, path=path: errors.append(f"{path}: {msg.text}") if msg.type == "error" else None)
                 page.on("pageerror", lambda exc, path=path: errors.append(f"{path}: {exc}"))
-                response = page.goto(base_url.rstrip('/') + '/' + path, wait_until="networkidle")
+                response = page.goto(base_url.rstrip('/') + '/' + path + '?verify=20261113', wait_until="networkidle")
                 assert response is not None and response.status == 200, path
                 page.wait_for_function("() => document.documentElement.dataset.ready === 'true'")
                 cards = page.locator(".item-card")
@@ -81,9 +81,10 @@ try:
                     assert '6 Newsletter vom 31. Oktober bis 6. November' in body
                     assert 'Abgeschlossene Samstag–Freitag-Ausgabe' in body
                 if edition == '2026-11-13':
-                    assert 'Zwischenstand' in page.locator('.hero').inner_text()
-                    assert '1 Newsletter seit dem 7. November' in body
-                    assert 'noch nicht abgeschlossen' in body
+                    assert 'Zwischenstand' not in page.locator('.hero').inner_text()
+                    assert '6 Newsletter vom 7. bis 13. November' in body
+                    assert 'Abgeschlossene Samstag–Freitag-Ausgabe' in body
+                    assert 'Redaktionsschluss:' in body
                 if edition in ('2026-10-23', '2026-10-30', '2026-11-06', '2026-11-13'):
                     assert page.locator('.source-note').count() == len(expected)
                     assert all('Auf Grundlage des Newsletters' in s for s in page.locator('.source-note').all_text_contents())
