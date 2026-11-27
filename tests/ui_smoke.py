@@ -17,9 +17,9 @@ EXPECTED_TITLES = {
     "2026-07-17": ["Klartext aus der Fussballkabine", "Chinas stille Revolution", "Mensch gegen Maschine", "Schaut auf die Haut!"],
 }
 EXPECTED_TITLES = json.loads((ROOT / 'tests/expected_titles.json').read_text())
-assert manifest['latest'] == '2026-11-20'
+assert manifest['latest'] == '2026-11-27'
 by_end = {e['end']: e for e in manifest['editions']}
-for end, start in (('2026-11-20', '2026-11-14'), ('2026-11-13', '2026-11-07'),
+for end, start in (('2026-11-27', '2026-11-21'), ('2026-11-20', '2026-11-14'), ('2026-11-13', '2026-11-07'),
                    ('2026-11-06', '2026-10-31'), ('2026-10-30', '2026-10-24')):
     assert by_end[end]['start'] == start
     assert by_end[end]['status'] == 'complete'
@@ -29,7 +29,7 @@ assert by_end['2026-11-13']['asOf'].startswith('2026-11-13T')
 assert by_end['2026-10-30']['asOf'].startswith('2026-10-30T')
 assert [e["end"] for e in manifest["editions"]] == list(EXPECTED_TITLES)
 assert all(e["count"] == len(EXPECTED_TITLES[e["end"]]) for e in manifest["editions"])
-assert sum(e["count"] for e in manifest["editions"]) == 111
+assert sum(e["count"] for e in manifest["editions"]) == 117
 
 paths = [("", manifest['latest'])] + [(e["href"], e["end"]) for e in manifest["editions"]]
 # Root and the latest archive intentionally render the same edition.
@@ -91,7 +91,13 @@ try:
                     assert 'Abgeschlossene Samstag–Freitag-Ausgabe' in body
                     assert page.locator('.section-head time').get_attribute('datetime') == by_end[edition]['asOf']
                     assert cards.evaluate_all('nodes => nodes.map(n => n.dataset.type)') == ['daily'] * 5 + ['weekend']
-                if edition in ('2026-10-23', '2026-10-30', '2026-11-06', '2026-11-13', '2026-11-20'):
+                if edition == '2026-11-27':
+                    assert 'Zwischenstand' not in page.locator('.hero').inner_text()
+                    assert '6 Newsletter vom 21. bis 27. November' in body
+                    assert 'Abgeschlossene Samstag–Freitag-Ausgabe' in body
+                    assert page.locator('.section-head time').get_attribute('datetime') == by_end[edition]['asOf']
+                    assert cards.evaluate_all('nodes => nodes.map(n => n.dataset.type)') == ['daily'] * 5 + ['weekend']
+                if edition in ('2026-10-23', '2026-10-30', '2026-11-06', '2026-11-13', '2026-11-20', '2026-11-27'):
                     assert page.locator('.source-note').count() == len(expected)
                     assert all('Auf Grundlage des Newsletters' in s for s in page.locator('.source-note').all_text_contents())
                     assert page.locator('.item-card[id^="beitrag-"]').count() == len(expected)
