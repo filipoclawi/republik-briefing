@@ -1,6 +1,15 @@
 {
-  "latest": "2026-11-27",
+  "latest": "2026-12-04",
   "editions": [
+    {
+      "start": "2026-11-28",
+      "end": "2026-12-04",
+      "count": 6,
+      "href": "editions/2026-12-04/",
+      "status": "complete",
+      "sourceCount": 6,
+      "asOf": "2026-12-06T11:05:41+01:00"
+    },
     {
       "start": "2026-11-21",
       "end": "2026-11-27",

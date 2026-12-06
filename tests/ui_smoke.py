@@ -17,9 +17,9 @@ EXPECTED_TITLES = {
     "2026-07-17": ["Klartext aus der Fussballkabine", "Chinas stille Revolution", "Mensch gegen Maschine", "Schaut auf die Haut!"],
 }
 EXPECTED_TITLES = json.loads((ROOT / 'tests/expected_titles.json').read_text())
-assert manifest['latest'] == '2026-11-27'
+assert manifest['latest'] == '2026-12-04'
 by_end = {e['end']: e for e in manifest['editions']}
-for end, start in (('2026-11-27', '2026-11-21'), ('2026-11-20', '2026-11-14'), ('2026-11-13', '2026-11-07'),
+for end, start in (('2026-12-04', '2026-11-28'), ('2026-11-27', '2026-11-21'), ('2026-11-20', '2026-11-14'), ('2026-11-13', '2026-11-07'),
                    ('2026-11-06', '2026-10-31'), ('2026-10-30', '2026-10-24')):
     assert by_end[end]['start'] == start
     assert by_end[end]['status'] == 'complete'
@@ -29,7 +29,15 @@ assert by_end['2026-11-13']['asOf'].startswith('2026-11-13T')
 assert by_end['2026-10-30']['asOf'].startswith('2026-10-30T')
 assert [e["end"] for e in manifest["editions"]] == list(EXPECTED_TITLES)
 assert all(e["count"] == len(EXPECTED_TITLES[e["end"]]) for e in manifest["editions"])
-assert sum(e["count"] for e in manifest["editions"]) == 117
+assert sum(e["count"] for e in manifest["editions"]) == 123
+DEC04_PERMALINKS = [
+    'b7fea459-2f57-4447-a38b-d4eb701e5744',
+    '4e532658-3861-45b1-9285-966a02d87cdd',
+    'e48d1579-d190-42dc-95e1-726af76d2ad5',
+    '76432ebb-19d2-4ca1-b26a-8074242128da',
+    '65f4b6ed-4884-4a48-9f36-18a64784c904',
+    '7fec10ba-830e-407e-98e9-3d65c797f681',
+]
 
 paths = [("", manifest['latest'])] + [(e["href"], e["end"]) for e in manifest["editions"]]
 # Root and the latest archive intentionally render the same edition.
@@ -97,7 +105,16 @@ try:
                     assert 'Abgeschlossene Samstag–Freitag-Ausgabe' in body
                     assert page.locator('.section-head time').get_attribute('datetime') == by_end[edition]['asOf']
                     assert cards.evaluate_all('nodes => nodes.map(n => n.dataset.type)') == ['daily'] * 5 + ['weekend']
-                if edition in ('2026-10-23', '2026-10-30', '2026-11-06', '2026-11-13', '2026-11-20', '2026-11-27'):
+                if edition == '2026-12-04':
+                    assert 'Zwischenstand' not in page.locator('.hero').inner_text()
+                    assert '6 Newsletter vom 28. November bis 4. Dezember' in body
+                    assert 'Abgeschlossene Samstag–Freitag-Ausgabe' in body
+                    assert page.locator('.section-head time').get_attribute('datetime') == by_end[edition]['asOf']
+                    assert cards.evaluate_all('nodes => nodes.map(n => n.dataset.type)') == ['daily'] * 5 + ['weekend']
+                    assert hrefs == [f'https://www.republik.ch/permalink/{id_}' for id_ in DEC04_PERMALINKS]
+                    assert cards.evaluate_all('nodes => nodes.map(n => n.id)') == [f'beitrag-{id_}' for id_ in DEC04_PERMALINKS]
+                    assert page.locator('.duration').all_text_contents() == ['Lesezeit nicht angegeben'] * len(expected)
+                if edition in ('2026-10-23', '2026-10-30', '2026-11-06', '2026-11-13', '2026-11-20', '2026-11-27', '2026-12-04'):
                     assert page.locator('.source-note').count() == len(expected)
                     assert all('Auf Grundlage des Newsletters' in s for s in page.locator('.source-note').all_text_contents())
                     assert page.locator('.item-card[id^="beitrag-"]').count() == len(expected)
